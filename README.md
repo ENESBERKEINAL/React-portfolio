@@ -44,3 +44,29 @@ You don’t have to ever use `eject`. The curated feature set is suitable for sm
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
 To learn React, check out the [React documentation](https://reactjs.org/).
+
+
+
+## Düğün davetiyesi
+
+Davetiyeyi, sitenin alan adına `/dugun-davetiyesi` ekleyerek paylaşabilirsiniz. Portföy menüsünde bağlantısı yoktur; adresi bilen herkes sayfayı açabilir. Derleme davetiyeyi `build\dugun-davetiyesi` altına kopyalar. Mevcut FTP yayınında bu dizinin `index.html` dosyası sunulur.
+
+### Hatıra defterini açma
+
+1. Supabase'te bir proje oluşturun. Data API açık ve `public` şeması API'de erişilebilir olmalı.
+2. **SQL Editor** bölümünde [wedding-guestbook.sql](./supabase/wedding-guestbook.sql) dosyasını bir kez çalıştırın.
+3. Dashboard'da **Connect** veya **Settings → API Keys** bölümünden proje URL'sini (`https://<project-ref>.supabase.co`) ve **publishable key** değerini (`sb_publishable_...`) alın. [Davetiyenin HTML dosyasında](./public/dugun-davetiyesi/index.html) `data-supabase-url` ve `data-supabase-key` alanlarına bunları yazın. `service_role`, `sb_secret_...` veya veritabanı parolası kullanmayın.
+4. Güncel dosyalar yayımlandıktan sonra bir deneme notu gönderin. Bu not siz onaylayana kadar davetiyede görünmemeli.
+
+### Notları yayımlama ve silme
+
+Supabase Dashboard'da **Table Editor → `wedding_guestbook`** tablosunu açın:
+
+- **Yayımla:** Bekleyen notun `status` hücresini `pending` yerine `approved` yapıp kaydedin.
+- **Sil:** İlgili satırı seçip **Delete row** ile silin. Bu işlem notu kalıcı olarak kaldırır.
+
+Değişiklikler misafir davetiyeyi yeniden açtığında görünür; tekrar yayın yapmanız gerekmez. Misafirler notları düzenleyemez, onaylayamaz veya silemez. Onay, istenmeyen notların yayımlanmasını önler; gönderim tarafında CAPTCHA veya özel bir hız sınırı yoktur.
+
+### Yerelde kontrol
+
+`npm run build` çalıştırın. Ardından `npx serve build --listen tcp://127.0.0.1:4173` ile derlenmiş siteyi açıp `http://127.0.0.1:4173/dugun-davetiyesi` adresini ziyaret edin. Supabase ayarları boşken yalnızca hatıra defteri kapalı kalır.
