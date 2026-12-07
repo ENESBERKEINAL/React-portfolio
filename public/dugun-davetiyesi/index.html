@@ -16,6 +16,17 @@
     <script defer src="/dugun-davetiyesi/invitation.js"></script>
   </head>
   <body>
+    <button class="music-toggle" id="music-toggle" type="button" aria-label="Müziği başlat" aria-pressed="false" hidden>
+      <svg class="music-icon music-icon--play" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5.75c0-.7.76-1.13 1.35-.76l10.28 6.25a.9.9 0 0 1 0 1.52L9.35 19A.9.9 0 0 1 8 18.25V5.75Z" />
+      </svg>
+      <svg class="music-icon music-icon--pause" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7.5 5.25a.75.75 0 0 1 .75-.75h2.25a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H8.25a.75.75 0 0 1-.75-.75V5.25Zm7.5 0a.75.75 0 0 1 .75-.75H18a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1-.75-.75V5.25Z" />
+      </svg>
+    </button>
+    <audio id="invitation-music" src="/dugun-davetiyesi/music/enes-liric.mp3" loop preload="none"></audio>
+    <span class="sr-only" id="music-status" role="status" aria-live="polite"></span>
+
     <section class="envelope-screen" id="envelope-screen" aria-labelledby="envelope-title" hidden>
       <div class="envelope-frame" aria-hidden="true"></div>
       <div class="envelope-content">

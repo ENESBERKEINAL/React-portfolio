@@ -7,7 +7,8 @@ function requiredElement(id) {
   return element;
 }
 
-function setupEnvelope() {
+/** @param {() => Promise<void>} startMusic */
+function setupEnvelope(startMusic) {
   if (window.location.hash) return;
 
   const envelope = requiredElement("envelope-screen");
@@ -25,6 +26,8 @@ function setupEnvelope() {
   }
 
   button.addEventListener("click", () => {
+    void startMusic();
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       showInvitation();
       return;
@@ -87,6 +90,64 @@ function setupCountdown() {
   }
 
   tick();
+}
+
+function setupMusic() {
+  const buttonElement = requiredElement("music-toggle");
+  const audioElement = requiredElement("invitation-music");
+  const status = requiredElement("music-status");
+  if (!(buttonElement instanceof HTMLButtonElement) ||
+      !(audioElement instanceof HTMLAudioElement)) {
+    throw new Error("Missing invitation music controls");
+  }
+  const button = /** @type {HTMLButtonElement} */ (buttonElement);
+  const audio = /** @type {HTMLAudioElement} */ (audioElement);
+  audio.volume = 0.1;
+
+  function syncButton() {
+    const playing = !audio.paused && !audio.ended;
+    button.dataset.playing = String(playing);
+    button.setAttribute("aria-pressed", String(playing));
+    button.setAttribute("aria-label", playing ? "Müziği duraklat" : "Müziği başlat");
+  }
+
+  async function startMusic() {
+    button.disabled = true;
+    button.removeAttribute("data-error");
+    setStatus(status, "Müzik başlatılıyor.");
+    try {
+      await audio.play();
+      setStatus(status, "Müzik çalıyor.");
+    } catch {
+      syncButton();
+      button.dataset.error = "true";
+      setStatus(status, "Müzik başlatılamadı. Tekrar deneyin.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  button.addEventListener("click", () => {
+    if (audio.paused || audio.ended) {
+      void startMusic();
+      return;
+    }
+
+    audio.pause();
+    setStatus(status, "Müzik duraklatıldı.");
+  });
+  audio.addEventListener("play", syncButton);
+  audio.addEventListener("pause", syncButton);
+  audio.addEventListener("ended", syncButton);
+  audio.addEventListener("error", () => {
+    syncButton();
+    button.dataset.error = "true";
+    setStatus(status, "Müzik dosyası yüklenemedi.", true);
+  });
+
+  syncButton();
+  button.hidden = false;
+  return startMusic;
 }
 
 /**
@@ -226,7 +287,7 @@ function setupGuestbook() {
   void loadNotes();
 }
 
-setupEnvelope();
+setupEnvelope(setupMusic());
 setupSectionReveals();
 setupCountdown();
 setupGuestbook();

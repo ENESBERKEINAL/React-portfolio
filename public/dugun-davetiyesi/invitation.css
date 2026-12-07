@@ -45,6 +45,46 @@ button:enabled { cursor: pointer; }
 .wrap { width: min(100% - 3rem, 65rem); margin-inline: auto; }
 .section-pad { padding-block: clamp(4.5rem, 10vw, 9.5rem); }
 
+.music-toggle {
+  position: fixed;
+  z-index: 20;
+  top: max(1.25rem, env(safe-area-inset-top));
+  left: max(1.25rem, env(safe-area-inset-left));
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #c6a477;
+  color: #fff;
+  box-shadow: 0 5px 16px #13252335;
+  cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease;
+}
+
+.music-toggle:hover:enabled { transform: scale(1.06); background: #b58e60; }
+.music-toggle:disabled { cursor: wait; opacity: .8; }
+.music-toggle[data-error="true"] { background: #875447; }
+.music-toggle::before, .music-toggle::after {
+  position: absolute;
+  z-index: -1;
+  inset: -5px;
+  border: 1px solid #c6a477;
+  border-radius: 50%;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.music-toggle::after { inset: -11px; }
+.music-toggle[data-playing="true"]::before { animation: music-ripple 2.2s ease-out infinite; }
+.music-toggle[data-playing="true"]::after { animation: music-ripple 2.2s ease-out .75s infinite; }
+.music-icon { width: 1.25rem; height: 1.25rem; }
+.music-icon--pause { display: none; }
+.music-toggle[data-playing="true"] .music-icon--play { display: none; }
+.music-toggle[data-playing="true"] .music-icon--pause { display: block; }
+
 .eyebrow {
   display: flex;
   flex-wrap: wrap;
@@ -404,6 +444,11 @@ button:enabled { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-enter .hero-content { animation: hero-appear .65s ease both; }
   .reveal-in { animation: hero-appear .75s cubic-bezier(.22, 1, .36, 1); }
+  @keyframes music-ripple {
+    0% { transform: scale(.85); opacity: .38; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+
   @keyframes hero-appear {
     from { opacity: .2; transform: translateY(1.2rem); }
     to { opacity: 1; transform: translateY(0); }
