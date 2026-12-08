@@ -44,6 +44,7 @@ button:enabled { cursor: pointer; }
 
 .wrap { width: min(100% - 3rem, 65rem); margin-inline: auto; }
 .section-pad { padding-block: clamp(4.5rem, 10vw, 9.5rem); }
+.venue--continuous { padding-top: 0; }
 
 .music-toggle {
   position: fixed;
