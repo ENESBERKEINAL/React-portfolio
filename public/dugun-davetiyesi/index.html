@@ -12,8 +12,8 @@
     <meta property="og:description" content="17 Ocak 2027 · 14:30 · Tuzla Nikah Salonu" />
     <title>Merve &amp; Enes Berke · Nikâh Davetiyesi</title>
     <link rel="icon" href="/dugun-davetiyesi/monogram.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/dugun-davetiyesi/invitation.css?v=20261208" />
-    <script defer src="/dugun-davetiyesi/invitation.js?v=20261208"></script>
+    <link rel="stylesheet" href="/dugun-davetiyesi/invitation.css?v=20261208-garden-video" />
+    <script defer src="/dugun-davetiyesi/invitation.js?v=20261208-garden-video"></script>
   </head>
   <body>
     <button class="music-toggle" id="music-toggle" type="button" aria-label="Müziği başlat" aria-pressed="false" hidden>
@@ -27,29 +27,28 @@
     <audio id="invitation-music" src="/dugun-davetiyesi/music/enes-liric.mp3" loop preload="none"></audio>
     <span class="sr-only" id="music-status" role="status" aria-live="polite"></span>
 
-    <section class="envelope-screen" id="envelope-screen" aria-labelledby="envelope-title" hidden>
-      <div class="envelope-frame" aria-hidden="true"></div>
-      <div class="envelope-content">
-        <p class="eyebrow eyebrow--light"><span aria-hidden="true">✦</span> Nikâh davetiyesi <span aria-hidden="true">✦</span></p>
+    <section class="envelope-screen garden-screen" id="envelope-screen" aria-labelledby="envelope-title" data-stage="closed" hidden>
+      <picture class="garden-scene garden-scene--closed" id="closed-garden">
+        <img id="closed-garden-image" alt="" width="1920" height="1080" fetchpriority="high" />
+      </picture>
+      <video class="garden-opening-video" id="garden-opening-video" playsinline webkit-playsinline muted preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+      <div class="garden-copy">
+        <p class="garden-kicker">17 Ocak 2027 <span aria-hidden="true">·</span> Tuzla</p>
         <h1 id="envelope-title">Merve <em>&amp;</em> Enes Berke</h1>
-        <p class="envelope-subtitle">Bu zarf güzel bir başlangıç saklıyor.</p>
-        <button class="envelope-open" id="open-invitation" type="button" aria-controls="invitation">
-          <span class="envelope" aria-hidden="true">
-            <span class="envelope-back"></span>
-            <span class="envelope-card"><span>17 &middot; 01 &middot; 27</span><em>M &amp; E</em></span>
-            <span class="envelope-pocket"></span>
-            <span class="envelope-flap"></span>
-            <span class="envelope-seal">M<span>&amp;</span>E</span>
-          </span>
-          <span class="envelope-cta">Davetiyeyi Aç <span aria-hidden="true">↗</span></span>
-        </button>
+        <p class="garden-caption" id="garden-caption">Bir ömür, bir bahçe, bir “evet”.</p>
       </div>
-      <p class="envelope-date">17 Ocak 2027 <span aria-hidden="true">·</span> Tuzla</p>
+      <button class="garden-button" id="open-invitation" type="button" aria-controls="invitation">
+        <span>Zarfı Aç</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </button>
+      <span class="sr-only" id="opening-status" role="status" aria-live="polite"></span>
     </section>
 
     <main id="invitation">
       <section class="hero" aria-labelledby="invitation-title">
-        <img class="hero-art" src="/dugun-davetiyesi/painted-coast.svg" alt="" width="1440" height="1000" />
+        <img class="hero-art" id="invitation-hero-art" alt="" width="1920" height="1080" />
         <div class="hero-frame" aria-hidden="true"></div>
         <div class="hero-content">
           <p class="eyebrow"><span aria-hidden="true">✦</span> Evleniyoruz <span aria-hidden="true">✦</span></p>

@@ -7,39 +7,111 @@ function requiredElement(id) {
   return element;
 }
 
+/** @param {"kapali" | "temiz" | "acilis"} scene @param {boolean} mobile */
+function gardenAsset(scene, mobile) {
+  const variant = mobile ? "mobil-1080x1920" : "masaustu-1920x1080";
+  const extension = scene === "acilis" ? "mp4" : "png";
+  return `/dugun-davetiyesi/first-screen/garden-${scene}-${variant}.${extension}`;
+}
+
 /** @param {() => Promise<void>} startMusic */
 function setupEnvelope(startMusic) {
-  if (window.location.hash) return;
-
-  const envelope = requiredElement("envelope-screen");
   const invitation = requiredElement("invitation");
   const title = requiredElement("invitation-title");
-  const button = requiredElement("open-invitation");
-  if (!(button instanceof HTMLButtonElement)) throw new Error("Missing envelope button");
+  const heroImageElement = requiredElement("invitation-hero-art");
+  if (!(heroImageElement instanceof HTMLImageElement)) {
+    throw new Error("Missing invitation garden image");
+  }
+  const heroImage = /** @type {HTMLImageElement} */ (heroImageElement);
+  const mobileViewport = window.matchMedia("(max-width: 640px)");
+  if (window.location.hash) {
+    heroImage.src = gardenAsset("temiz", mobileViewport.matches);
+    return;
+  }
 
-  function showInvitation() {
-    envelope.hidden = true;
+  const screen = requiredElement("envelope-screen");
+  const closedImageElement = requiredElement("closed-garden-image");
+  const videoElement = requiredElement("garden-opening-video");
+  const buttonElement = requiredElement("open-invitation");
+  const caption = requiredElement("garden-caption");
+  const status = requiredElement("opening-status");
+  if (!(buttonElement instanceof HTMLButtonElement) ||
+      !(closedImageElement instanceof HTMLImageElement) ||
+      !(videoElement instanceof HTMLVideoElement)) {
+    throw new Error("Missing garden opening controls");
+  }
+  const button = /** @type {HTMLButtonElement} */ (buttonElement);
+  const video = /** @type {HTMLVideoElement} */ (videoElement);
+  const closedImage = /** @type {HTMLImageElement} */ (closedImageElement);
+  closedImage.src = gardenAsset("kapali", mobileViewport.matches);
+  /** @type {Promise<void>} */
+  let heroImageReady = Promise.resolve();
+
+  async function showInvitation() {
+    if (screen.dataset.stage === "done") return;
+    screen.dataset.stage = "done";
+    button.disabled = true;
+    video.pause();
+    video.hidden = true;
+    caption.textContent = "Davetiye açılıyor…";
+    status.textContent = "Davetiye açılıyor.";
+    await heroImageReady;
+    screen.hidden = true;
     invitation.hidden = false;
     invitation.classList.add("hero-enter");
     window.scrollTo(0, 0);
     title.focus({ preventScroll: true });
   }
 
-  button.addEventListener("click", () => {
-    void startMusic();
+  async function playOpeningVideo() {
+    screen.dataset.stage = "opening";
+    button.hidden = true;
+    caption.textContent = "Bahçemizin kapıları açılıyor…";
+    status.textContent = "Açılış videosu oynatılıyor.";
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      showInvitation();
+    const mobile = mobileViewport.matches;
+    video.poster = gardenAsset("kapali", mobile);
+    video.src = gardenAsset("acilis", mobile);
+    video.hidden = false;
+    video.load();
+
+    try {
+      await video.play();
+    } catch {
+      if (screen.dataset.stage === "opening") {
+        void showInvitation();
+      }
+    }
+  }
+
+  video.addEventListener("ended", () => void showInvitation());
+  video.addEventListener("error", () => {
+    if (screen.dataset.stage === "opening") {
+      void showInvitation();
+    }
+  });
+
+  button.addEventListener("click", () => {
+    if (screen.dataset.stage === "closed") {
+      void startMusic();
+      const mobile = mobileViewport.matches;
+      closedImage.src = gardenAsset("kapali", mobile);
+      heroImage.src = gardenAsset("temiz", mobile);
+      heroImageReady = heroImage.decode().catch(() => undefined);
+      void playOpeningVideo();
       return;
     }
 
-    button.disabled = true;
-    envelope.setAttribute("data-opening", "");
-    window.setTimeout(showInvitation, 550);
+    if (screen.dataset.stage === "opening") {
+      void showInvitation();
+      return;
+    }
+
+    void showInvitation();
   });
 
   invitation.hidden = true;
-  envelope.hidden = false;
+  screen.hidden = false;
 }
 
 function setupSectionReveals() {
